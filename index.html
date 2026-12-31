@@ -79,11 +79,11 @@ footer{max-width:1180px;margin:auto;padding:18px 20px 40px;display:flex;justify-
 </div>
 <div class="ticker mono">
 <span>STACK <b>Python / FastAPI / PostgreSQL / Redis / Docker</b></span>
-<span>MARKETS <b>NIFTY <span class="up">Mon–Tue</span> · SENSEX <span class="down">Wed–Thu</span></b></span>
+<span>NIFTY <b id="nifty">…</b></span>
+<span>SENSEX <b id="sensex">…</b></span>
+<span style="color:var(--grey)" id="idxtime"></span>
 <span>STATUS <b>Final year, May 2027</b></span>
 </div>
-<div class="mono" id="indices" style="display:flex;gap:36px;flex-wrap:wrap;border:2px solid #111;background:#f4f4f1;padding:14px 18px;margin:16px 0;font-size:15px">
-<span>NIFTY 50 <b id="nifty">loading…</b></span><span>SENSEX <b id="sensex">loading…</b></span><span style="color:var(--grey)" id="idxtime"></span></div>
 <script>
 (function(){function fmt(el,d){if(!d){el.textContent='unavailable';return;}
 var col=d.change>=0?'#0a7a42':'#c0271a',sign=d.change>=0?'+':'';
