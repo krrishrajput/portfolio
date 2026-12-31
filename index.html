@@ -82,7 +82,18 @@ footer{max-width:1180px;margin:auto;padding:18px 20px 40px;display:flex;justify-
 <span>MARKETS <b>NIFTY <span class="up">Mon–Tue</span> · SENSEX <span class="down">Wed–Thu</span></b></span>
 <span>STATUS <b>Final year, May 2027</b></span>
 </div>
-<div class="tradingview-widget-container" style="margin:16px 0"><div class="tradingview-widget-container__widget"></div><script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>{"symbols":[{"proName":"NSE:NIFTY","title":"NIFTY 50"},{"proName":"BSE:SENSEX","title":"SENSEX"},{"proName":"NSE:BANKNIFTY","title":"BANK NIFTY"}],"showSymbolLogo":false,"isTransparent":true,"displayMode":"regular","colorTheme":"light","locale":"en"}</script></div>
+<div class="mono" id="indices" style="display:flex;gap:36px;flex-wrap:wrap;border:2px solid #111;background:#f4f4f1;padding:14px 18px;margin:16px 0;font-size:15px">
+<span>NIFTY 50 <b id="nifty">loading…</b></span><span>SENSEX <b id="sensex">loading…</b></span><span style="color:var(--grey)" id="idxtime"></span></div>
+<script>
+(function(){function fmt(el,d){if(!d){el.textContent='unavailable';return;}
+var col=d.change>=0?'#0a7a42':'#c0271a',sign=d.change>=0?'+':'';
+el.innerHTML=d.price.toLocaleString('en-IN',{minimumFractionDigits:2})+' <span style="color:'+col+'">'+sign+d.change.toFixed(2)+' ('+sign+d.pct.toFixed(2)+'%)</span>';}
+function load(){fetch('/api/indices').then(function(r){return r.json();}).then(function(d){
+fmt(document.getElementById('nifty'),d.NIFTY);fmt(document.getElementById('sensex'),d.SENSEX);
+document.getElementById('idxtime').textContent='updated '+new Date().toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata'})+' IST';})
+.catch(function(){document.getElementById('idxtime').textContent='index feed unavailable';});}
+load();setInterval(load,30000);})();
+</script>
 <section><h2>What I do</h2><div class="what">
 <div><h3>Build</h3><p>Software, backends, AI automation and tools that remove manual work. ML and computer vision when the problem needs eyes.</p></div>
 <div><h3>Trade</h3><p>Indian equities, F&amp;O and IPOs. Data first, risk sized, exits written before entries.</p></div>
