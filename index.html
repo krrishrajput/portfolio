@@ -81,7 +81,6 @@ footer{max-width:1180px;margin:auto;padding:18px 20px 40px;display:flex;justify-
 <span>STACK <b>Python / FastAPI / PostgreSQL / Redis / Docker</b></span>
 <span>NIFTY <b id="nifty">…</b></span>
 <span>SENSEX <b id="sensex">…</b></span>
-<span style="color:var(--grey)" id="idxtime"></span>
 </div>
 <script>
 (function(){function fmt(el,d){if(!d){el.textContent='unavailable';return;}
@@ -89,8 +88,8 @@ var col=d.change>=0?'#0a7a42':'#c0271a',sign=d.change>=0?'+':'';
 el.innerHTML=d.price.toLocaleString('en-IN',{minimumFractionDigits:2})+' <span style="color:'+col+'">'+sign+d.change.toFixed(2)+' ('+sign+d.pct.toFixed(2)+'%)</span>';}
 function load(){fetch('/api/indices').then(function(r){return r.json();}).then(function(d){
 fmt(document.getElementById('nifty'),d.NIFTY);fmt(document.getElementById('sensex'),d.SENSEX);
-document.getElementById('idxtime').textContent='updated '+new Date().toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata'})+' IST';})
-.catch(function(){document.getElementById('idxtime').textContent='index feed unavailable';});}
+})
+.catch(function(){});}
 load();setInterval(load,30000);})();
 </script>
 <section><h2>What I do</h2><div class="what">
