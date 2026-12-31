@@ -114,8 +114,12 @@ footer{max-width:1180px;margin:auto;padding:18px 20px 40px;display:flex;justify-
 <div><h3>Market Analytics Pipeline</h3><p>Streams live quotes, stores history and runs strategies through a backtesting engine I wrote.</p>
 <ul><li>WebSocket feed for live prices, REST for historical and instrument data</li><li>Custom backtesting engine over a PostgreSQL data layer</li></ul></div>
 <span class="stack mono">Python, FastAPI, PostgreSQL, WebSockets, FYERS API</span></div>
-<div class="demo"><button id="runbt" type="button">Run backtest</button><button id="strat" type="button" class="plain">Strategy: momentum</button>
-<canvas id="chart" width="560" height="180"></canvas><p class="mono" id="btout" style="margin-top:8px">Simulated series. Same lesson as real ones: most strategies die out of sample.</p></div>
+<div class="demo" style="max-width:760px">
+<button id="stream" type="button">Start live feed</button>
+<button id="strat" type="button" class="plain">Strategy: momentum</button>
+<button id="speed" type="button" class="plain">Speed: 1x</button>
+<canvas id="chart" width="720" height="260"></canvas>
+<p class="mono" id="btout" style="margin-top:8px">Streaming candles, moving averages, RSI and trade markers — a small version of the real pipeline. Simulated feed.</p></div>
 <div class="row"><span class="mono">04 / VISION</span>
 <div><h3>EdgeGuard and retail analytics</h3><p>Computer vision for shops and work sites. Final-year project, overlapping with my Tata InnoVent-27 entry on worker safety.</p>
 <ul><li>YOLOv8n detection, ByteTrack tracking, polygon zones, event logging</li><li>Live dashboard over WebSocket; OSNet re-identification in development</li></ul></div>
@@ -137,6 +141,13 @@ footer{max-width:1180px;margin:auto;padding:18px 20px 40px;display:flex;justify-
 <dt class="mono">2021 — 2024</dt><dd><h4>Diploma, Electrical Engineering</h4>Cusrow Wadia Institute of Technology, Pune</dd>
 </dl></section>
 
+<section><h2>Ask the site</h2>
+<div class="demo" style="max-width:760px;background:#111;color:#e8e8e6">
+<p class="mono" style="color:#888">krish.exe — a real AI chatbot that knows Krish. Ask anything about him, his work, or hiring him.</p>
+<div id="chatlog" class="mono" style="margin:14px 0;line-height:1.7;min-height:120px"></div>
+<div id="chips"></div>
+<input id="chatin" class="mono" placeholder="ask something… try: hire / trade / projects / contact" style="width:100%;margin-top:12px;padding:12px;background:#1c1c1c;color:#e8e8e6;border:1px solid #444;font-size:14px">
+</div></section>
 <section class="contact" id="contact"><h2>Contact — start a project</h2>
 <p style="margin:20px 0">Have a project, an internship, or a problem without a label?</p>
 <a class="big" href="mailto:krishrajput1776cosmic@gmail.com">krishrajput1776cosmic@gmail.com</a>
@@ -164,17 +175,32 @@ setInterval(tick,700);
 document.getElementById('addjob').onclick=function(){for(var k=0;k<6;k++)jobs.push({id:++id,s:'queued',w:-1});render();document.getElementById('tstatus').textContent='6 jobs queued across 3 workers.';};
 document.getElementById('kill').onclick=function(){var j=jobs.find(function(x){return x.s==='running'});if(!j){document.getElementById('tstatus').textContent='No worker busy. Add jobs first.';return;}workers[j.w]=0;j.s='queued';j.w=-1;render();document.getElementById('tstatus').textContent='Worker died mid-job. Lease expired, job #'+j.id+' requeued. No duplicate result.';};
 })();
-// backtest demo
-(function(){var mode='momentum';
+// market pipeline demo: streaming candles + MA + RSI + markers
+(function(){var mode='momentum',on=false,speed=1,candles=[],price=26100,eq=100000,pos=0,trades=0,timer=null;
+var c=document.getElementById('chart'),x=c.getContext('2d');
+function candle(){var o=price,h=o,l=o;for(var i=0;i<8;i++){price*=1+(Math.sin(candles.length/9)*0.0006+(Math.random()-0.5)*0.0016);h=Math.max(h,price);l=Math.min(l,price);}candles.push({o:o,h:h,l:l,c:price});if(candles.length>56)candles.shift();}
+function ma(n,i){if(i<n)return null;var t=0;for(var k=0;k<n;k++)t+=candles[i-k].c;return t/n;}
+function draw(){x.fillStyle='#111';x.fillRect(0,0,720,260);if(candles.length<2)return;
+var mn=Math.min.apply(null,candles.map(function(k){return k.l})),mx=Math.max.apply(null,candles.map(function(k){return k.h}));
+function Y(v){return 215-(v-mn)/(mx-mn+1)*195;}var w=720/56;
+candles.forEach(function(k,i){var cx=i*w+w/2,up=k.c>=k.o;x.strokeStyle=up?'#0a7a42':'#c0271a';x.fillStyle=x.strokeStyle;
+x.beginPath();x.moveTo(cx,Y(k.h));x.lineTo(cx,Y(k.l));x.stroke();
+x.fillRect(cx-w*0.32,Y(Math.max(k.o,k.c)),w*0.64,Math.max(2,Math.abs(Y(k.o)-Y(k.c))));});
+[[9,'#e8e8e6'],[21,'#d8a017']].forEach(function(cfg){x.strokeStyle=cfg[1];x.lineWidth=1.5;x.beginPath();var started=false;
+candles.forEach(function(k,i){var v=ma(cfg[0],i);if(v===null)return;var px=i*w+w/2,py=Y(v);started?x.lineTo(px,py):x.moveTo(px,py);started=true;});x.stroke();});
+x.fillStyle='#e8e8e6';x.font='13px monospace';
+x.fillText('SIM-NIFTY '+price.toFixed(1)+'   equity Rs.'+Math.round(eq).toLocaleString('en-IN')+'   trades '+trades+'   '+(pos?'LONG':'FLAT'),10,245);}
+function step(){var prev=price;candle();var i=candles.length-1;
+var fast=ma(9,i),slow=ma(21,i);if(fast&&slow){var want=mode==='momentum'?(fast>slow?1:0):(fast<slow*0.998?1:0);
+if(want!==pos){pos=want;trades++;}}
+if(pos)eq*=price/prev;
+draw();
+document.getElementById('btout').textContent=mode+' | equity Rs.'+Math.round(eq).toLocaleString('en-IN')+' ('+((eq/100000-1)*100).toFixed(2)+'%) | trades '+trades+' | white MA9, gold MA21. Simulated.';}
+for(var i=0;i<40;i++)candle();draw();
+document.getElementById('stream').onclick=function(){on=!on;this.textContent=on?'Pause feed':'Start live feed';
+if(on){timer=setInterval(step,420/speed);}else clearInterval(timer);};
 document.getElementById('strat').onclick=function(){mode=mode==='momentum'?'meanrev':'momentum';this.textContent='Strategy: '+(mode==='momentum'?'momentum':'mean reversion');};
-document.getElementById('runbt').onclick=function(){var c=document.getElementById('chart'),x=c.getContext('2d');x.fillStyle='#111';x.fillRect(0,0,560,180);
-var price=100,pts=[],eq=100,eqs=[],pos=0;
-for(var i=0;i<140;i++){var drift=Math.sin(i/18)*0.6;price*=1+(drift+(Math.random()-0.5)*2.2)/100;pts.push(price);
-var sig=i>10?(mode==='momentum'?(pts[i]>pts[i-10]?1:0):(pts[i]<pts[i-10]*0.97?1:0)):0;
-if(i>0)eq*=1+pos*(pts[i]/pts[i-1]-1);pos=sig;eqs.push(eq);}
-function line(a,col){var mn=Math.min.apply(null,a),mx=Math.max.apply(null,a);x.strokeStyle=col;x.lineWidth=2;x.beginPath();a.forEach(function(v,i){var px=i/(a.length-1)*540+10,py=165-(v-mn)/(mx-mn+0.001)*150;i?x.lineTo(px,py):x.moveTo(px,py);});x.stroke();}
-line(pts,'#888');line(eqs,'#0a7a42');
-document.getElementById('btout').textContent=mode+' equity: '+(eq-100).toFixed(1)+'% vs buy-hold '+(price-100).toFixed(1)+'%. One run proves nothing. That is the point.';};
+document.getElementById('speed').onclick=function(){speed=speed>=4?1:speed*2;this.textContent='Speed: '+speed+'x';if(on){clearInterval(timer);timer=setInterval(step,420/speed);}};
 })();
 // vision demo
 (function(){var on=false,boxes=[{x:60,y:60,vx:2.2,vy:1.1,id:1},{x:420,y:120,vx:-1.8,vy:-0.9,id:2},{x:240,y:40,vx:1.2,vy:1.6,id:3}];
@@ -185,6 +211,34 @@ boxes.forEach(function(b){b.x+=b.vx;b.y+=b.vy;if(b.x<10||b.x>500)b.vx*=-1;if(b.y
 var inZone=b.x>330&&b.y>30&&b.y<190;x.strokeStyle=inZone?'#c0271a':'#0a7a42';x.lineWidth=2;x.strokeRect(b.x,b.y,46,38);
 x.fillStyle=inZone?'#c0271a':'#0a7a42';x.font='12px monospace';x.fillText('person #'+b.id+(inZone?' IN ZONE':''),b.x,b.y-4);});
 requestAnimationFrame(frame);}
+})();
+</script>
+<script>
+(function(){var log=document.getElementById('chatlog'),inp=document.getElementById('chatin');
+var QA=[
+[/hire|intern|job|work with|available/i,"Yes. Final year, graduating May 2027, based in Pune, open to internships, projects and collaborations. Email below gets answered fastest."],
+[/trade|market|nifty|sensex|stock|option/i,"I trade Indian equities and F&O, NIFTY early week, SENSEX around expiry, and follow IPOs. 240+ strategies tested, most rejected. No tips, ever."],
+[/project|build|built|portfolio/i,"Payments API (press twice, pay once), a distributed task platform, a market analytics pipeline, and EdgeGuard computer vision. All four have demos above. Scroll up and break them."],
+[/contact|email|reach|talk/i,"krishrajput1776cosmic@gmail.com — or LinkedIn /in/krrishrajput. I reply."],
+[/study|college|degree|education/i,"B.Tech Computer Science and Business Systems, Bharati Vidyapeeth Pune, May 2027. Before that, an Electrical diploma. Yes, both."],
+[/skill|stack|tech|language/i,"Python, FastAPI, PostgreSQL, Redis, Docker, React. ML and computer vision with YOLO. Markets data via FYERS API."],
+[/price|cost|charge|rate/i,"Depends on the problem. Describe it in one email and I will quote honestly, including if the answer is do not build it."],
+[/who|about|yourself/i,"Krish Rajput, Pune. Builder, developer, trader. This site is the short version; the demos are the proof."],
+[/ai|chatbot|llm|gpt/i,"No LLM here. I wrote these answers myself, which is exactly why they are short. For real AI work, that is a project I can build for you."],
+[/hello|hi|hey/i,"Hey. Ask me about hiring, trading, projects or contact. Or type anything, I will be honest if I do not know."]];
+function say(who,txt){log.innerHTML+='<div><span style="color:#0a7a42">'+who+'</span> '+txt+'</div>';log.scrollTop=log.scrollHeight;}
+var SYS="You are krish.exe, the AI assistant on Krish Rajput's portfolio site krish111.me. Answer questions about Krish, briefly, friendly, a bit witty, max 3 sentences. Facts: Krish Rajput, Pune India, final-year B.Tech Computer Science and Business Systems at Bharati Vidyapeeth Pune graduating May 2027, earlier Electrical diploma. Builder, developer, trader. Open to new projects, internships, collaborations. Projects: Payment Processing API (idempotency, double-entry ledger), Distributed Task Execution Platform (leases, requeue, DLQ), Market Analytics Pipeline (live quotes, backtesting, 240+ strategies tested), EdgeGuard computer vision (YOLOv8, ByteTrack). Trades Indian equities and F&O, NIFTY Mon-Tue, SENSEX Wed-Thu, follows IPOs, no tips. Stack: Python, FastAPI, PostgreSQL, Redis, Docker, React. Contact: krishrajput1776cosmic@gmail.com, LinkedIn /in/krrishrajput, GitHub krrishrajput. If asked something unknown about Krish, say so and suggest emailing. Never invent facts, prices, or availability beyond this. You may answer general questions too but steer back to Krish.";
+var hist=[{role:'system',content:SYS}];
+function ask(q){say('you>',q);hist.push({role:'user',content:q});say('krish.exe>','<span id="typing">thinking…</span>');
+fetch('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'openai',messages:hist.slice(-8)})})
+.then(function(r){return r.json();})
+.then(function(d){var t=d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content;if(!t)throw 0;
+hist.push({role:'assistant',content:t});var el=document.getElementById('typing');if(el)el.parentNode.innerHTML='<span style="color:#0a7a42">krish.exe></span> '+t.replace(/</g,'&lt;');})
+.catch(function(){var hit=QA.find(function(x){return x[0].test(q)});var el=document.getElementById('typing');
+if(el)el.parentNode.innerHTML='<span style="color:#0a7a42">krish.exe></span> '+(hit?hit[1]:"AI is unreachable right now. Email Krish: krishrajput1776cosmic@gmail.com");});}
+say('krish.exe>','Hey, I am the AI on Krish\'s site. Ask me anything about him. Chips below if you are lazy, no judgement.');
+['Can I hire you?','What do you trade?','Show projects','Why hire Krish?'].forEach(function(q){var b=document.createElement('button');b.type='button';b.textContent=q;b.style.cssText='background:none;color:#e8e8e6;border:1px solid #555;padding:6px 12px;margin:4px 4px 0 0;cursor:pointer;font-family:monospace';b.onclick=function(){ask(q)};document.getElementById('chips').appendChild(b);});
+inp.addEventListener('keydown',function(e){if(e.key==='Enter'&&inp.value.trim()){ask(inp.value.trim());inp.value='';}});
 })();
 </script>
 </body>
