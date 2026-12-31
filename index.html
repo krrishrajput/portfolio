@@ -61,7 +61,8 @@ dd{padding:16px 0;border-bottom:1px solid #b9b9b4}dd h4{font-size:1.1rem}
 .contact .big{font-size:clamp(1.3rem,4vw,2.4rem);font-weight:900;word-break:break-all}
 .contact p{margin-top:16px}
 footer{max-width:1180px;margin:auto;padding:18px 20px 40px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--grey)}
-@media(max-width:760px){.hero{grid-template-columns:1fr}.hero img{width:220px;height:280px}.row{grid-template-columns:1fr;gap:6px}.what{grid-template-columns:1fr}dl{grid-template-columns:1fr}dt{border:0;padding-bottom:0}dd{padding-top:2px}}
+@media(max-width:760px){.tvgrid{grid-template-columns:1fr!important}.hero{grid-template-columns:1fr}.hero img{width:220px;height:280px}.row{grid-template-columns:1fr;gap:6px}.what{grid-template-columns:1fr}dl{grid-template-columns:1fr}dt{border:0;padding-bottom:0}dd{padding-top:2px}}
+.demo{max-width:620px;margin:14px 0 28px;border:2px solid #111;background:#f4f4f1;padding:16px}.demo button{font:700 14px Archivo,sans-serif;background:#111;color:#fff;border:0;padding:9px 16px;cursor:pointer;margin-right:8px}.demo button.plain{background:none;color:#111;text-decoration:underline}.demo canvas{width:100%;background:#111;display:block;margin-top:12px}.job{display:inline-block;border:1px solid #111;padding:2px 8px;margin:3px;font-family:"IBM Plex Mono",monospace;font-size:12px}.job.done{background:#0a7a42;color:#fff}.job.dead{background:#c0271a;color:#fff}
 </style>
 </head>
 <body>
@@ -74,12 +75,16 @@ footer{max-width:1180px;margin:auto;padding:18px 20px 40px;display:flex;justify-
 <p class="lede">Final year of Computer Science and Business Systems at Bharati Vidyapeeth, Pune, graduating May 2027. I build software and AI systems, trade Indian markets, and take on projects where technology meets business. If it can be built, automated or figured out, I am interested.</p>
 <p class="open"><span>●</span> Open to new projects, internships and collaborations.</p>
 </div>
-<figure><img src="/krish.jpg" alt="Krish Rajput" width="300" height="380"><figcaption class="mono">Pune, Maharashtra. IST (UTC+5:30).</figcaption></figure>
+<div class="mono" style="align-self:end"><p>PUNE, MAHARASHTRA</p><p id="clock" style="font-size:28px;font-weight:500">--:--:-- IST</p><p style="color:var(--grey)">Market hours 9:15–15:30, Mon–Fri</p></div>
 </div>
 <div class="ticker mono">
 <span>STACK <b>Python / FastAPI / PostgreSQL / Redis / Docker</b></span>
 <span>MARKETS <b>NIFTY <span class="up">Mon–Tue</span> · SENSEX <span class="down">Wed–Thu</span></b></span>
 <span>STATUS <b>Final year, May 2027</b></span>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0" class="tvgrid">
+<div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js" async>{"symbol":"NSE:NIFTY","width":"100%","height":220,"locale":"en","dateRange":"1D","colorTheme":"light","isTransparent":true,"autosize":false,"largeChartUrl":""}</script></div>
+<div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js" async>{"symbol":"BSE:SENSEX","width":"100%","height":220,"locale":"en","dateRange":"1D","colorTheme":"light","isTransparent":true,"autosize":false,"largeChartUrl":""}</script></div>
 </div>
 <section><h2>What I do</h2><div class="what">
 <div><h3>Build</h3><p>Software, backends, AI automation and tools that remove manual work. ML and computer vision when the problem needs eyes.</p></div>
@@ -106,14 +111,20 @@ footer{max-width:1180px;margin:auto;padding:18px 20px 40px;display:flex;justify-
 <div><h3>Distributed Task Execution Platform</h3><p>A job queue that survives its workers: stalled jobs are requeued, and a late worker cannot submit a second result.</p>
 <ul><li>Task leases and tokens reject stale workers after a requeue</li><li>Retries with exponential backoff, dead-letter queue, deduplication</li><li>Load-tested across multiple workers with simulated failures</li></ul></div>
 <span class="stack mono">Python, FastAPI, Redis, asyncio, Docker</span></div>
+<div class="demo"><button id="addjob" type="button">Add 6 jobs</button><button id="kill" type="button" class="plain">Kill a worker</button>
+<p class="mono" id="tstatus" style="margin-top:10px">3 workers idle. Add jobs, then kill one mid-task.</p><div id="jobs"></div></div>
 <div class="row"><span class="mono">03 / MARKETS</span>
 <div><h3>Market Analytics Pipeline</h3><p>Streams live quotes, stores history and runs strategies through a backtesting engine I wrote.</p>
 <ul><li>WebSocket feed for live prices, REST for historical and instrument data</li><li>Custom backtesting engine over a PostgreSQL data layer</li></ul></div>
 <span class="stack mono">Python, FastAPI, PostgreSQL, WebSockets, FYERS API</span></div>
+<div class="demo"><button id="runbt" type="button">Run backtest</button><button id="strat" type="button" class="plain">Strategy: momentum</button>
+<canvas id="chart" width="560" height="180"></canvas><p class="mono" id="btout" style="margin-top:8px">Simulated series. Same lesson as real ones: most strategies die out of sample.</p></div>
 <div class="row"><span class="mono">04 / VISION</span>
 <div><h3>EdgeGuard and retail analytics</h3><p>Computer vision for shops and work sites. Final-year project, overlapping with my Tata InnoVent-27 entry on worker safety.</p>
 <ul><li>YOLOv8n detection, ByteTrack tracking, polygon zones, event logging</li><li>Live dashboard over WebSocket; OSNet re-identification in development</li></ul></div>
 <span class="stack mono">Python, YOLOv8, React, FastAPI, SQLite, Raspberry Pi</span></div>
+<div class="demo"><button id="track" type="button">Start tracking</button>
+<canvas id="vision" width="560" height="220"></canvas><p class="mono" id="vout" style="margin-top:8px">Detection + tracking, simulated. Boxes keep their IDs through crossings, like ByteTrack.</p></div>
 </section>
 
 <section id="markets"><h2>Markets</h2>
@@ -143,6 +154,41 @@ $('pay').onclick=function(){presses++;
 if(presses===1){$('rows').innerHTML='<tr><td>Customer, order-'+order+'</td><td>₹500</td><td></td></tr><tr><td>Merchant, order-'+order+'</td><td></td><td>₹500</td></tr>';$('status').textContent='Charged ₹500. Press again.';}
 else{var li=document.createElement('li');li.innerHTML='<s>Charge order-'+order+' again</s> same key, original receipt';$('dupes').replaceChildren(li);$('status').textContent='Pressed '+presses+' times. Charged once.';}};
 $('reset').onclick=function(){order++;presses=0;$('rows').innerHTML=empty;$('dupes').textContent='';$('status').textContent='New key: order-'+order+'.';};})();
+</script>
+<script>
+// live IST clock
+setInterval(function(){var d=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Kolkata'}));document.getElementById('clock').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0')+' IST';},1000);
+// task platform demo
+(function(){var jobs=[],id=0,workers=[0,0,0];
+function render(){document.getElementById('jobs').innerHTML=jobs.map(function(j){return '<span class="job'+(j.s==='done'?' done':j.s==='dead'?' dead':'')+'">#'+j.id+' '+j.s+'</span>'}).join('');}
+function tick(){workers.forEach(function(w,i){if(w>0){workers[i]--;if(workers[i]===0){var j=jobs.find(function(x){return x.w===i&&x.s==='running'});if(j){j.s='done';document.getElementById('tstatus').textContent='Worker '+(i+1)+' finished job #'+j.id+'.';}}}
+else{var q=jobs.find(function(x){return x.s==='queued'});if(q){q.s='running';q.w=i;workers[i]=2+Math.floor(Math.random()*3);}}});render();}
+setInterval(tick,700);
+document.getElementById('addjob').onclick=function(){for(var k=0;k<6;k++)jobs.push({id:++id,s:'queued',w:-1});render();document.getElementById('tstatus').textContent='6 jobs queued across 3 workers.';};
+document.getElementById('kill').onclick=function(){var j=jobs.find(function(x){return x.s==='running'});if(!j){document.getElementById('tstatus').textContent='No worker busy. Add jobs first.';return;}workers[j.w]=0;j.s='queued';j.w=-1;render();document.getElementById('tstatus').textContent='Worker died mid-job. Lease expired, job #'+j.id+' requeued. No duplicate result.';};
+})();
+// backtest demo
+(function(){var mode='momentum';
+document.getElementById('strat').onclick=function(){mode=mode==='momentum'?'meanrev':'momentum';this.textContent='Strategy: '+(mode==='momentum'?'momentum':'mean reversion');};
+document.getElementById('runbt').onclick=function(){var c=document.getElementById('chart'),x=c.getContext('2d');x.fillStyle='#111';x.fillRect(0,0,560,180);
+var price=100,pts=[],eq=100,eqs=[],pos=0;
+for(var i=0;i<140;i++){var drift=Math.sin(i/18)*0.6;price*=1+(drift+(Math.random()-0.5)*2.2)/100;pts.push(price);
+var sig=i>10?(mode==='momentum'?(pts[i]>pts[i-10]?1:0):(pts[i]<pts[i-10]*0.97?1:0)):0;
+if(i>0)eq*=1+pos*(pts[i]/pts[i-1]-1);pos=sig;eqs.push(eq);}
+function line(a,col){var mn=Math.min.apply(null,a),mx=Math.max.apply(null,a);x.strokeStyle=col;x.lineWidth=2;x.beginPath();a.forEach(function(v,i){var px=i/(a.length-1)*540+10,py=165-(v-mn)/(mx-mn+0.001)*150;i?x.lineTo(px,py):x.moveTo(px,py);});x.stroke();}
+line(pts,'#888');line(eqs,'#0a7a42');
+document.getElementById('btout').textContent=mode+' equity: '+(eq-100).toFixed(1)+'% vs buy-hold '+(price-100).toFixed(1)+'%. One run proves nothing. That is the point.';};
+})();
+// vision demo
+(function(){var on=false,boxes=[{x:60,y:60,vx:2.2,vy:1.1,id:1},{x:420,y:120,vx:-1.8,vy:-0.9,id:2},{x:240,y:40,vx:1.2,vy:1.6,id:3}];
+document.getElementById('track').onclick=function(){on=!on;this.textContent=on?'Stop tracking':'Start tracking';if(on)frame();};
+function frame(){if(!on)return;var c=document.getElementById('vision'),x=c.getContext('2d');x.fillStyle='#111';x.fillRect(0,0,560,220);
+x.strokeStyle='#333';x.strokeRect(330,30,200,160);x.fillStyle='#888';x.font='11px monospace';x.fillText('ZONE A',336,44);
+boxes.forEach(function(b){b.x+=b.vx;b.y+=b.vy;if(b.x<10||b.x>500)b.vx*=-1;if(b.y<10||b.y>170)b.vy*=-1;
+var inZone=b.x>330&&b.y>30&&b.y<190;x.strokeStyle=inZone?'#c0271a':'#0a7a42';x.lineWidth=2;x.strokeRect(b.x,b.y,46,38);
+x.fillStyle=inZone?'#c0271a':'#0a7a42';x.font='12px monospace';x.fillText('person #'+b.id+(inZone?' IN ZONE':''),b.x,b.y-4);});
+requestAnimationFrame(frame);}
+})();
 </script>
 </body>
 </html>
